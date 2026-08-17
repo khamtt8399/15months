@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="vi">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Một điều gì đó đang chờ em</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Quicksand:wght@400;500;600;700&family=Dancing+Script:wght@500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+
+		<!--
+  ================= GHI CHÚ TÙY CHỈNH =================
+  1. MẬT KHẨU: tìm biến `PASSWORD` trong <script> bên dưới để đổi nếu cần.
+  2. ĐƯỜNG DẪN TRANG CHÍNH: tìm biến `MAIN_PAGE` trong <script>, mặc định
+     là 'ky-niem-15-thang.html' — đổi tên nếu bạn đặt tên file khác.
+     Hai file (trang mật khẩu này + trang chính) phải nằm CÙNG THƯ MỤC.
+  3. Đây chỉ là lớp bảo vệ nhẹ (kiểm tra ở trình duyệt), không phải bảo
+     mật thật sự — phù hợp cho mục đích tạo cảm giác riêng tư khi tặng quà.
+  ======================================================
+-->
+
+		<style>
+			:root {
+				--sky: #bfe3f0;
+				--sky-deep: #9bd0e6;
+				--pink: #f7c9d9;
+				--pink-deep: #eea9c0;
+				--cream: #fff7f2;
+				--ink: #4a3b4a;
+				--ink-soft: #7a6779;
+				--gold: #e6b89c;
+				--rose: #d88c9a;
+				--paper: #fffdf9;
+			}
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+			}
+			body {
+				font-family: "Quicksand", sans-serif;
+				color: var(--ink);
+				min-height: 100svh;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				padding: 6vh 6vw;
+				background:
+					radial-gradient(
+						circle at 20% 10%,
+						rgba(191, 227, 240, 0.6),
+						transparent 45%
+					),
+					radial-gradient(
+						circle at 85% 30%,
+						rgba(247, 201, 217, 0.55),
+						transparent 45%
+					),
+					linear-gradient(
+						180deg,
+						var(--cream),
+						#fdf0f0 40%,
+						var(--cream)
+					);
+				overflow: hidden;
+				position: relative;
+			}
+			h1,
+			h2,
+			h3,
+			.serif {
+				font-family: "Cormorant Garamond", serif;
+			}
+
+			#ambient-layer {
+				position: fixed;
+				inset: 0;
+				pointer-events: none;
+				z-index: 1;
+				overflow: hidden;
+			}
+			.floaty {
+				position: absolute;
+				bottom: -10%;
+				opacity: 0.5;
+				animation: floatUp linear infinite;
+				color: var(--rose);
+			}
+			@keyframes floatUp {
+				0% {
+					transform: translateY(0) translateX(0) rotate(0deg);
+					opacity: 0;
+				}
+				10% {
+					opacity: 0.55;
+				}
+				90% {
+					opacity: 0.45;
+				}
+				100% {
+					transform: translateY(-115vh) translateX(var(--drift, 30px))
+						rotate(25deg);
+					opacity: 0;
+				}
+			}
+
+			.card {
+				position: relative;
+				z-index: 2;
+				width: min(420px, 92vw);
+				background: rgba(255, 255, 255, 0.6);
+				backdrop-filter: blur(10px);
+				border: 1px solid rgba(255, 255, 255, 0.75);
+				border-radius: 22px;
+				padding: 3rem 2.2rem 2.6rem;
+				text-align: center;
+				box-shadow: 0 30px 60px -30px rgba(74, 59, 74, 0.5);
+				animation: cardIn 1s ease both;
+			}
+			@keyframes cardIn {
+				from {
+					opacity: 0;
+					transform: translateY(24px);
+				}
+				to {
+					opacity: 1;
+					transform: none;
+				}
+			}
+			.seal {
+				width: 70px;
+				height: 70px;
+				border-radius: 50%;
+				margin: 0 auto 1.4rem;
+				background: radial-gradient(
+					circle at 35% 30%,
+					var(--rose),
+					#b56676
+				);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				color: #fff;
+				font-size: 1.7rem;
+				box-shadow: 0 12px 26px rgba(181, 102, 118, 0.5);
+				animation: gentlePulse 2.4s ease-in-out infinite;
+			}
+			@keyframes gentlePulse {
+				0%,
+				100% {
+					transform: scale(1);
+				}
+				50% {
+					transform: scale(1.07);
+				}
+			}
+			.card h1 {
+				font-size: clamp(1.5rem, 5vw, 2rem);
+				font-weight: 500;
+				margin-bottom: 0.6rem;
+			}
+			.card p.sub {
+				color: var(--ink-soft);
+				font-size: 0.92rem;
+				line-height: 1.6;
+				margin-bottom: 2rem;
+			}
+
+			form {
+				display: flex;
+				flex-direction: column;
+				gap: 1rem;
+			}
+			.input-wrap {
+				position: relative;
+			}
+			input[type="password"],
+			input[type="text"] {
+				width: 100%;
+				padding: 0.95rem 1.1rem;
+				border-radius: 14px;
+				border: 1.5px solid rgba(216, 140, 154, 0.35);
+				background: var(--paper);
+				font-family: "Cormorant Garamond", serif;
+				font-size: 1.3rem;
+				letter-spacing: 0.3em;
+				text-align: center;
+				color: var(--ink);
+				outline: none;
+				transition:
+					border-color 0.3s ease,
+					transform 0.3s ease;
+			}
+			input[type="password"]:focus,
+			input[type="text"]:focus {
+				border-color: var(--rose);
+			}
+			input.shake {
+				animation: shake 0.5s ease;
+				border-color: #d88c9a;
+			}
+			@keyframes shake {
+				10%,
+				90% {
+					transform: translateX(-2px);
+				}
+				20%,
+				80% {
+					transform: translateX(4px);
+				}
+				30%,
+				50%,
+				70% {
+					transform: translateX(-8px);
+				}
+				40%,
+				60% {
+					transform: translateX(8px);
+				}
+			}
+
+			button {
+				padding: 0.9rem 1.1rem;
+				border: none;
+				border-radius: 14px;
+				cursor: pointer;
+				background: linear-gradient(
+					135deg,
+					var(--pink-deep),
+					var(--rose)
+				);
+				color: #fff;
+				font-family: "Quicksand", sans-serif;
+				font-weight: 600;
+				font-size: 0.98rem;
+				letter-spacing: 0.03em;
+				box-shadow: 0 14px 28px -12px rgba(216, 140, 154, 0.7);
+				transition:
+					transform 0.25s ease,
+					box-shadow 0.25s ease;
+			}
+			button:hover {
+				transform: translateY(-2px);
+				box-shadow: 0 18px 34px -14px rgba(216, 140, 154, 0.8);
+			}
+			button:active {
+				transform: translateY(0);
+			}
+
+			.error-msg {
+				min-height: 1.2rem;
+				font-size: 0.82rem;
+				color: #c25b6e;
+				opacity: 0;
+				transition: opacity 0.3s ease;
+			}
+			.error-msg.show {
+				opacity: 1;
+			}
+
+			.hint {
+				margin-top: 1.6rem;
+				font-size: 0.75rem;
+				color: var(--ink-soft);
+				opacity: 0.75;
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				* {
+					animation-duration: 0.01ms !important;
+					animation-iteration-count: 1 !important;
+					transition-duration: 0.01ms !important;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div id="ambient-layer"></div>
+
+		<div class="card">
+			<div class="seal">🔒</div>
+			<h1>Có một điều gì đó<br />đang chờ em ở đây</h1>
+			<p class="sub">
+				Nhập đúng "mật khẩu" của riêng hai đứa để mở ra nhé.
+			</p>
+
+			<form id="pw-form" autocomplete="off">
+				<div class="input-wrap">
+					<input
+						type="password"
+						id="pw-input"
+						placeholder="••••••"
+						inputmode="numeric"
+						maxlength="12"
+						autofocus
+					/>
+				</div>
+				<div class="error-msg" id="pw-error">
+					Chưa đúng rồi, thử lại xem nào 🥺
+				</div>
+				<button type="submit">Mở ra</button>
+			</form>
+
+			<div class="hint">
+				gợi ý: một ngày mà hai đứa sẽ không bao giờ quên
+			</div>
+		</div>
+
+		<script>
+			// [CHỈNH SỬA Ở ĐÂY nếu cần đổi mật khẩu hoặc tên file trang chính]
+			const PASSWORD = "170525";
+			const MAIN_PAGE = "main.html";
+
+			const form = document.getElementById("pw-form");
+			const input = document.getElementById("pw-input");
+			const errorMsg = document.getElementById("pw-error");
+
+			form.addEventListener("submit", (e) => {
+				e.preventDefault();
+				const value = input.value.trim();
+				if (value === PASSWORD) {
+					errorMsg.classList.remove("show");
+					window.location.href = MAIN_PAGE;
+				} else {
+					errorMsg.classList.add("show");
+					input.classList.remove("shake");
+					void input.offsetWidth; // reset animation
+					input.classList.add("shake");
+					input.value = "";
+					input.focus();
+				}
+			});
+
+			/* ambient hearts giống trang chính, để đồng bộ cảm giác */
+			const ambient = document.getElementById("ambient-layer");
+			function spawnAmbient() {
+				const el = document.createElement("div");
+				el.className = "floaty";
+				el.textContent = "♥";
+				const size = 12 + Math.random() * 14;
+				el.style.fontSize = size + "px";
+				el.style.left = Math.random() * 100 + "vw";
+				el.style.setProperty("--drift", Math.random() * 80 - 40 + "px");
+				const duration = 10 + Math.random() * 8;
+				el.style.animationDuration = duration + "s";
+				ambient.appendChild(el);
+				setTimeout(() => el.remove(), duration * 1000 + 200);
+			}
+			setInterval(spawnAmbient, 1100);
+			for (let i = 0; i < 5; i++) setTimeout(spawnAmbient, i * 300);
+		</script>
+	</body>
+</html>
